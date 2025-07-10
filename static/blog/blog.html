@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding Diffusion Models Through Antithetic Noise (Draft)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fafbfc; color: #222; margin: 0; padding: 0; }
+    .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 8px #0001; border-radius: 8px; }
+    h1 { font-size: 2.2rem; margin-bottom: 0.5em; }
+    h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.5em; }
+    h3 { font-size: 1.2rem; margin-top: 1.5em; margin-bottom: 0.5em; }
+    p, ul, ol, table { line-height: 1.7; }
+    img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 4px #0002; }
+    .center { display: flex; flex-direction: column; align-items: center; }
+    .figure-caption { font-size: 0.95em; color: #555; margin-top: 0.3em; text-align: center; }
+    blockquote { border-left: 4px solid #b3c6ff; background: #f6f8ff; margin: 1em 0; padding: 0.7em 1em; color: #333; }
+    table { border-collapse: collapse; margin: 1em auto; width: 95%; background: #f9f9f9; }
+    th, td { border: 1px solid #ddd; padding: 0.5em 0.7em; text-align: center; }
+    th { background: #e6eaff; }
+    code { background: #f4f4f4; border-radius: 3px; padding: 0.1em 0.3em; font-size: 0.98em; }
+    @media (max-width: 600px) { .container { padding: 0.5rem; } }
+  </style>
+</head>
+<body>
+<div class="container">
+<h1>Understanding Diffusion Models Through Antithetic Noise</h1>
+<h2>Introduction</h2>
+<p>Diffusion models have revolutionized generative AI by learning to transform random Gaussian noise into high-quality images, audio, and video. While much of the research has focused on architectural advances or accelerated sampling techniques, in this blog, we turn our attention to a third, often-overlooked ingredient: the properties of the initial Gaussian noise itself.</p>
+<p>We present a systematic study of a universal phenomenon: <strong>antithetic noise pairs</strong> (initial noise <img src="https://i.upmath.me/svg/z" alt="z" /> with its negation <img src="https://i.upmath.me/svg/-z" alt="-z" />) consistently produces <strong>strongly negatively correlated</strong> sample trajectories across a wide range of diffusion models.</p>
+<p>This property enables <strong>training-free enhancements</strong>, leading to increased image diversity and sharper uncertainty quantification, while achieving <strong>up to 100× computational savings</strong> in estimating downstream statistics.</p>
+<h2>Antithetic Noise Construction</h2>
+<p align="center">
+    <img src="sketch_diagram.png" alt="Antithetic Sampling Diagram" width="400"/>
+</p>
+<p align="center"><em>Figure 1: Conceptual illustration of antithetic noise in diffusion models. Starting from antipodal points in noise space <code>z</code> and <code>-z</code>, diffusion models map these to distant regions of the data manifold, producing negatively correlated but high-quality samples.</em></p>
+<p>We begin by formalizing the core process of diffusion-based generation: sampling an initial noise vector <img src="https://i.upmath.me/svg/z%20%5Csim%20%5Cmathcal%7BN%7D(0%2C%20I)" alt="z \sim \mathcal{N}(0, I)" /> and gradually denoising it through a given diffusion model’s mapping, denoted as <img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D" alt="\text{DM}" />.</p>
+<p>As shown in <strong>Figure 1</strong>, instead of drawing a single noise vector <img src="https://i.upmath.me/svg/z" alt="z" />, we pair it with its negation <img src="https://i.upmath.me/svg/-z" alt="-z" />. Formally, for each <img src="https://i.upmath.me/svg/z" alt="z" />, we run two parallel diffusion processes that share the same magnitude but have opposite directions. This yields two output samples:</p>
+<ul>
+<li><img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(z)" alt="\text{DM}(z)" /> from <img src="https://i.upmath.me/svg/z" alt="z" /></li>
+<li><img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(-z)" alt="\text{DM}(-z)" /> from <img src="https://i.upmath.me/svg/-z" alt="-z" /></li>
+</ul>
+<p>Since both initial noises are drawn from the same marginal distribution, the generation quality of <img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(z)" alt="\text{DM}(z)" /> and <img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(-z)" alt="\text{DM}(-z)" /> is preserved.</p>
+<p>Moreover, if we imagine a scenario where the score network is exactly linear, feeding it with <img src="https://i.upmath.me/svg/z" alt="z" /> and <img src="https://i.upmath.me/svg/-z" alt="-z" /> would yield a <strong>perfect negative correlation</strong> (i.e., correlation of −1) between <img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(z)" alt="\text{DM}(z)" /> and <img src="https://i.upmath.me/svg/%5Ctext%7BDM%7D(-z)" alt="\text{DM}(-z)" />. Motivated by this intuition, we proceed to analyze the pixel-wise Pearson correlation coefficients of the generated sample pairs.</p>
+<h2>The Universal Negative Correlation Phenomenon</h2>
+<blockquote>
+<p>We observed that: <strong>initializing a diffusion model with paired noise vectors <img src="https://i.upmath.me/svg/(z%2C%20-z)" alt="(z, -z)" /> consistently yields strongly negatively correlated outputs</strong>, regardless of the sampling method or model type.</p>
+</blockquote>
+<h3>Experiment 1: Pixel-wise Correlation Analysis</h3>
+<p>To quantify the effect of antithetic noise initialization, we measured the <strong>pixel-wise Pearson correlation coefficients</strong> between pairs of generated images under two sampling schemes across four benchmark settings: <strong>CIFAR-10, CelebA-HQ, LSUN-Church</strong>, and <strong>text-conditioned Stable Diffusion</strong>.</p>
+<p>We compared two pairing strategies:</p>
+<ul>
+<li><strong>Positive/Negative (PN):</strong> A single Gaussian noise vector <img src="https://i.upmath.me/svg/z" alt="z" /> is paired with its negation <img src="https://i.upmath.me/svg/-z" alt="-z" />.</li>
+<li><strong>Random/Random (RR):</strong> Two independent Gaussian noise vectors <img src="https://i.upmath.me/svg/z_1" alt="z_1" /> and <img src="https://i.upmath.me/svg/z_2" alt="z_2" /> are sampled.</li>
+</ul>
+<p>In each setting, we generated hundreds of image pairs and computed the Pearson correlation between the pixel values of each pair. The results show a consistent pattern:</p>
+<ul>
+<li><strong>PN pairs</strong> exhibit strong <strong>negative</strong> correlations, with mean values ranging from <strong>–0.33 to –0.76</strong> across datasets.</li>
+<li><strong>RR pairs</strong>, by contrast, show mildly <strong>positive</strong> correlations, with mean values between <strong>+0.05 and +0.24</strong>.</li>
+</ul>
+<p>This contrast highlights how antithetic noise causes outputs to diverge in a structured, opposing manner, while independent noise yields more loosely related results due to shared model priors.</p>
+<p align="center">
+    <img src="cifar10_DDIM.png" alt="CIFAR-10 DDIM" width="220"/>
+    <img src="celeba_DDIM.png" alt="CelebA DDIM" width="220"/>
+    <img src="church_DDIM.png" alt="LSUN-Church DDIM" width="220"/>
+</p>
+<p align="center">
+    <em>(a) CIFAR-10 (DDIM)</em>
+    &nbsp;&nbsp;&nbsp;
+    <em>(b) CelebA-HQ (DDIM)</em>
+    &nbsp;&nbsp;&nbsp;
+    <em>(c) LSUN-Church (DDIM)</em>
+</p>
+<p align="center"><em>Figure 2: Pearson correlation histograms for image pairs generated using antithetic noise (PN, blue) and independent noise (RR, orange) with DDIM. Dashed lines indicate mean correlation values. PN distributions are sharply left-skewed, indicating strong negative correlation.</em></p>
+<h3>What About DDPM?</h3>
+<p>While our initial experiments focused on DDIM, we extended the analysis to DDPM, which introduces additional stochasticity during sampling. Unlike DDIM, where the trajectory is fully deterministic once the initial noise is fixed, DDPM <strong>adds fresh Gaussian noise at each denoising step</strong>.</p>
+<p>As a result, to preserve the antithetic structure in DDPM, we must not only negate the initial noise <img src="https://i.upmath.me/svg/z" alt="z" />, but also <strong>negate the injected noise <img src="https://i.upmath.me/svg/z_t" alt="z_t" /></strong> at every sampling step.</p>
+<p>Despite this added complexity, the results follow a familiar pattern: strong <strong>negative</strong> correlations for antithetic pairs (PN), and weak <strong>positive</strong> ones for random pairs (RR).</p>
+<p align="center">
+    <img src="cifar10_DDPM.png" alt="CIFAR-10 DDPM" width="220"/>
+    <img src="celeba_DDPM.png" alt="CelebA DDPM" width="220"/>
+    <img src="church_DDPM.png" alt="Church DDPM" width="220"/>
+</p>
+<p align="center">
+    <em>(a) CIFAR-10 (DDPM)</em>
+    &nbsp;&nbsp;&nbsp;
+    <em>(b) CelebA-HQ (DDPM)</em>
+    &nbsp;&nbsp;&nbsp;
+    <em>(c) LSUN-Church (DDPM)</em>
+</p>
+<p align="center"><em>Figure 3: Pearson correlation histograms for PN and RR pairs across three datasets using DDPM. PN pairs (blue) remain negatively correlated, even under stochastic sampling.</em></p>
+<h3>Experiment 2: Temporal Correlations</h3>
+<p>Following the reuslt as antithetic noise pairs consistently produce negatively correlated samples, we then asked: <strong>how does this correlation evolve over time during sampling?</strong> Since diffusion models generate data step-by-step over iterations, understanding how antithetic structure behaves across these steps could offer clues into <em>why</em> the negative correlation persists so robustly.</p>
+<p>To investigate this, we tracked the <strong>correlation between intermediate states <img src="https://i.upmath.me/svg/x_t" alt="x_t" /></strong> and their associated predicted noise values <img src="https://i.upmath.me/svg/%5Cepsilon_%5Ctheta%5E%7B(t)%7D(x)" alt="\epsilon_\theta^{(t)}(x)" /> from the pre-trained model over <img src="https://i.upmath.me/svg/t" alt="t" /> using antithetic pairs <img src="https://i.upmath.me/svg/(z%2C%20-z)" alt="(z, -z)" />.</p>
+<p>As shown in <strong>Figure 3</strong>:</p>
+<ul>
+<li>At the initial timestep (Step 50), the correlation between <img src="https://i.upmath.me/svg/x_t(z)" alt="x_t(z)" /> and <img src="https://i.upmath.me/svg/x_t(-z)" alt="x_t(-z)" /> is nearly <strong>–1</strong>, as expected—they’re direct opposites.</li>
+<li>As denoising progresses, the correlation remains <strong>strongly negative</strong>, only slightly increasing toward the final few steps.</li>
+<li>This pattern holds not only for the data trajectories <img src="https://i.upmath.me/svg/x_t" alt="x_t" /> (solid lines) but also for the predicted noise estimates <img src="https://i.upmath.me/svg/%5Cepsilon_%5Ctheta%5E%7B(t)%7D(x)" alt="\epsilon_\theta^{(t)}(x)" /> (dashed lines).</li>
+</ul>
+<p>This near-perfect inverse relationship throughout the denoising process suggests that the learned score network <img src="https://i.upmath.me/svg/%5Cepsilon_%5Ctheta" alt="\epsilon_\theta" /> may be enforcing a kind of <strong>functional symmetry</strong>.</p>
+<p align="center">
+    <img src="over_time.png" alt="Temporal Correlation Plot" width="600"/>
+</p>
+<p align="center"><em>
+Figure 3: Correlation of 
+<img src="https://latex.codecogs.com/svg.image?x_t" alt="x_t"/> (solid) and 
+<img src="https://latex.codecogs.com/svg.image?\epsilon_\theta^{(t)}(x)" alt="epsilon"/> (dashed) between antithetic (PN) pairs across time steps. 
+Step 50 is the initial noise; Step 0 is the final output. Negative correlation persists across the entire diffusion process.
+</em></p>
+<h2>The Asymmetry Conjecture</h2>
+<p>To explain this behavior, we propose the <strong>asymmetry conjecture</strong>: diffusion models’ learned score functions <img src="https://i.upmath.me/svg/%5Cepsilon_%5Ctheta%5E%7B(t)%7D(x)" alt="\epsilon_\theta^{(t)}(x)" /> are approximately affine antisymmetric at each timestep <img src="https://i.upmath.me/svg/t" alt="t" />. Formally,</p>
+<p align="center"><img align="center" src="https://i.upmath.me/svg/%0A%5Cepsilon_%5Ctheta%5E%7B(t)%7D(x)%20%2B%20%5Cepsilon_%5Ctheta%5E%7B(t)%7D(-x)%20%3D%202c%0A" alt="
+\epsilon_\theta^{(t)}(x) + \epsilon_\theta^{(t)}(-x) = 2c
+" /></p>
+<p>for some constant <img src="https://i.upmath.me/svg/c" alt="c" /> that depends on <img src="https://i.upmath.me/svg/t" alt="t" />.</p>
+<p>This implies the model treats noise and its negation <strong>symmetrically up to a shift</strong>, meaning that feeding the model <img src="https://i.upmath.me/svg/x" alt="x" /> and <img src="https://i.upmath.me/svg/-x" alt="-x" /> yields outputs that mirror each other around a consistent center throughout the sampling process.</p>
+<h3>Links to Negative Correlation</h3>
+<p>This mathematical property combined with DDIM update rule directly can explain the perfect negative correlation:</p>
+<p>Since DDIM update rule can be expressed as a linear combination between the current state <img src="https://i.upmath.me/svg/x" alt="x" /> and the score network’s output:</p>
+<p align="center"><img align="center" src="https://i.upmath.me/svg/%0AF_t(x)%20%3D%20a_t%20x%20%2B%20b_t%20%5Cepsilon_%5Ctheta%5E%7B(t)%7D(x).%0A" alt="
+F_t(x) = a_t x + b_t \epsilon_\theta^{(t)}(x).
+" /></p>
+<p>Under the asymmetry conjecture, we find:</p>
+<p align="center"><img align="center" src="https://i.upmath.me/svg/%0AF_t(-x)%20%5Capprox%20-F_t(x)%20%2B%202b_t%20c_t%2C%0A" alt="
+F_t(-x) \approx -F_t(x) + 2b_t c_t,
+" /></p>
+<p>which shows that <strong>each DDIM update step preserves the antisymmetric structure</strong> which is the strong negative correlation between paired antithetic samples from initialization to the final generated output.</p>
+<h3>Empirical Validation</h3>
+<p>To empirically test this conjecture, we used a pretrained CIFAR-10 score network. At selected timesteps <img src="https://i.upmath.me/svg/t%20%3D%201%2C%203%2C%205%2C%20%5Cdots%2C%2019" alt="t = 1, 3, 5, \dots, 19" />, we sampled <img src="https://i.upmath.me/svg/x%20%5Csim%20%5Cmathcal%7BN%7D(0%2C%20I)" alt="x \sim \mathcal{N}(0, I)" />, evaluated the <strong>first coordinate</strong> of <img src="https://i.upmath.me/svg/%5Cepsilon_%5Ctheta%5E%7B(t)%7D(c%20x)" alt="\epsilon_\theta^{(t)}(c x)" /> as <img src="https://i.upmath.me/svg/c" alt="c" /> varied from <img src="https://i.upmath.me/svg/-1" alt="-1" /> to <img src="https://i.upmath.me/svg/1" alt="1" /> (interpolating from <img src="https://i.upmath.me/svg/-x" alt="-x" /> to <img src="https://i.upmath.me/svg/x" alt="x" />), and visualized the results.</p>
+<p>As shown below, each curve demonstrates a <strong>near-perfect mirror symmetry</strong>, confirming that the score network behaves in an affine antisymmetric manner throughout the diffusion process. At larger <img src="https://i.upmath.me/svg/t" alt="t" /> (closer to pure noise), the curves become almost perfectly linear, while at smaller <img src="https://i.upmath.me/svg/t" alt="t" /> (closer to the image), mild non-linear oscillations appear but still maintain approximate symmetry around a center <img src="https://i.upmath.me/svg/c_t" alt="c_t" />.</p>
+<p align="center">
+    <img src="single_pred_noise.png" alt="First-coordinate output symmetry test for CIFAR-10 score network under DDIM" width="600"/>
+</p>
+<p align="center">
+    <em>Figure 4: First-coordinate output of the pretrained CIFAR-10 score network as a function of the interpolation scalar. </em>
+</p>
+<h2>Enhancing Diversity in Generative Models</h2>
+<p>The negative correlation property enables a simple yet effective method for increasing image diversity. By using antithetic noise pairs instead of independent random samples, the generated images are <strong>&quot;pushed&quot;</strong> toward more distant regions of the data manifold. Notably, this aligns seamlessly with the workflows of many diffusion-based generative tools (such as DALL·E and Midjourney), which already generate multiple images from a single prompt to let users select their favorite.</p>
+<p>We observe that models generate significantly more diverse sample (as shown in Table 1), and this enhancement comes <strong>&quot;for free&quot;</strong> - requiring no additional training, model modifications, or computational overhead beyond generating one extra sample.</p>
+<p align="center">
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>CIFAR-10</th>
+<th>LSUN-Church</th>
+<th>CelebA-HQ</th>
+<th>DrawBench</th>
+<th>Pick-a-Pic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SSIM (%)</strong></td>
+<td>86.1</td>
+<td>34.0</td>
+<td>32.9</td>
+<td>21.5</td>
+<td>19.0</td>
+</tr>
+<tr>
+<td><strong>LPIPS (%)</strong></td>
+<td>8.3</td>
+<td>4.2</td>
+<td>18.1</td>
+<td>4.8</td>
+<td>5.4</td>
+</tr>
+</tbody>
+</table>
+</p>
+<p align="center">
+<em>Table 1: Average percentage improvement of PN over RR pairs.</em>
+</p>
+<h2>Improving Uncertainty Quantification</h2>
+<p>Beyond diversity, the strong negative correlation induced by antithetic noise also offers a clear practical advantage in uncertainty quantification during generation and inference tasks.</p>
+<p>To evaluate this, we computed <strong>95% confidence intervals (CIs)</strong> on statistics using the following estimators,</p>
+<ul>
+<li>MC (Monte Carlo)
+<ul>
+<li>generate <img src="https://i.upmath.me/svg/N" alt="N" /> independent Gaussian noise samples, compute the statistic of interest for each generated output, and take the average.</li>
+</ul>
+</li>
+<li>AMC (Antithetic Monte Carlo)
+<ul>
+<li>generate <img src="https://i.upmath.me/svg/N%2F2" alt="N/2" /> antithetic noise pairs <img src="https://i.upmath.me/svg/(z%2C%20-z)" alt="(z, -z)" />. Each pair produces two negatively correlated samples, and their statistics are averaged.</li>
+</ul>
+</li>
+<li>QMC (Quasi-Monte Carlo)
+<ul>
+<li>generate <img src="https://i.upmath.me/svg/N%20%3D%20M%20%5Ctimes%20R" alt="N = M \times R" /> samples by using low-discrepancy Sobol’ sequences to generate a point set of size <img src="https://i.upmath.me/svg/M" alt="M" /> in the noise space and over <img src="https://i.upmath.me/svg/R" alt="R" /> independent replicates for randomization.</li>
+</ul>
+</li>
+</ul>
+<p>Then, we measure <strong>relative efficiency</strong> as <img src="https://i.upmath.me/svg/(%5Ctext%7BCI%7D_%7B%5Ctext%7BMC%7D%7D%20%2F%20%5Ctext%7BCI%7D_A)%5E2" alt="(\text{CI}_{\text{MC}} / \text{CI}_A)^2" /> to quantify how many fewer samples the alternative estimator needs to match MC’s CI width.</p>
+<h3>Simple Pixel-Wise Statistics</h3>
+<p>We evaluate AMC and QMC across:</p>
+<ul>
+<li><strong>Unconditional models</strong> (CIFAR-10, CelebA-HQ, LSUN-Church),</li>
+<li><strong>Stable Diffusion</strong> (text-to-image generation).</li>
+</ul>
+<p>Metrics evaluated include <strong>brightness, pixel mean, contrast, and centroid location</strong> and the result is shown below.</p>
+<p align="center">
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th></th>
+<th>Brightness</th>
+<th>Pixel Mean</th>
+<th>Contrast</th>
+<th>Centroid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stable Diff.</td>
+<td>MC</td>
+<td>5.45</td>
+<td>5.59</td>
+<td>2.18</td>
+<td>4.03</td>
+</tr>
+<tr>
+<td></td>
+<td>QMC</td>
+<td>1.35 (16.13)</td>
+<td>1.42 (15.23)</td>
+<td>1.03 (4.46)</td>
+<td>1.88 (4.54)</td>
+</tr>
+<tr>
+<td></td>
+<td>AMC</td>
+<td><strong>1.26 (18.83)</strong></td>
+<td><strong>1.41 (15.84)</strong></td>
+<td><strong>0.89 (6.25)</strong></td>
+<td><strong>1.62 (6.15)</strong></td>
+</tr>
+<tr>
+<td>CIFAR10</td>
+<td>MC</td>
+<td>2.00</td>
+<td>2.04</td>
+<td>1.08</td>
+<td>0.11</td>
+</tr>
+<tr>
+<td></td>
+<td>QMC</td>
+<td>0.35 (32.05)</td>
+<td>0.39 (26.94)</td>
+<td>0.22 (23.43)</td>
+<td>0.04 (7.35)</td>
+</tr>
+<tr>
+<td></td>
+<td>AMC</td>
+<td><strong>0.35 (32.66)</strong></td>
+<td><strong>0.39 (27.12)</strong></td>
+<td><strong>0.23 (22.05)</strong></td>
+<td><strong>0.04 (6.96)</strong></td>
+</tr>
+<tr>
+<td>CelebA</td>
+<td>MC</td>
+<td>1.82</td>
+<td>1.76</td>
+<td>0.60</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td></td>
+<td>AMC</td>
+<td><strong>0.26 (50.16)</strong></td>
+<td><strong>0.31 (33.15)</strong></td>
+<td><strong>0.19 (10.18)</strong></td>
+<td><strong>0.20 (8.27)</strong></td>
+</tr>
+<tr>
+<td>Church</td>
+<td>MC</td>
+<td>1.67</td>
+<td>1.67</td>
+<td>1.02</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td></td>
+<td>AMC</td>
+<td><strong>0.14 (136.37)</strong></td>
+<td><strong>0.16 (106.79)</strong></td>
+<td><strong>0.20 (27.16)</strong></td>
+<td><strong>0.40 (3.14)</strong></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</p>
+<p align="center">
+<em>Table 2: Confidence interval (CI) length reductions and efficiency gains using Antithetic Monte Carlo (AMC) over standard Monte Carlo (MC) across tasks and datasets.</em>
+</p>
+<h3>Inverse Problems: Bayesian Uncertainty</h3>
+<p>We further applied antithetic sampling to Bayesian inverse problems using diffusion posterior sampling (DPS) for inpainting tasks on CelebA-HQ:</p>
+<ul>
+<li>50 DPS reconstructions were generated using PN and RR noise pairs.</li>
+<li>AMC reduced CI lengths while preserving consistency in L1 and PSNR estimates.</li>
+<li>Efficiency gains of 1.5x to 1.7x were observed without compromising reconstruction quality.</li>
+</ul>
+<h2>Conclusion</h2>
+<p>We explored a universal structural property in diffusion models: antithetic noise initialization consistently induces strong negative correlation throughout the generation process. We connected this to the approximate affine antisymmetry of the learned score network, providing a clear, theory-backed explanation.</p>
+<p>Our findings translate into practical, zero-cost tools:</p>
+<ul>
+<li><strong>Enhances diversity</strong> in both unconditional and text-conditioned generation,</li>
+<li><strong>Improves uncertainty quantification</strong> by reducing variance in Monte Carlo estimators,</li>
+<li>Requires <strong>no architectural changes or additional training</strong>, integrating seamlessly with existing diffusion pipelines.</li>
+</ul>
+<p>By focusing on fundamental, universal properties rather than model-specific tricks, this work contributes to the theoretical foundations of diffusion models while providing practical methods for real-world workflows in generative AI, scientific modeling, and beyond.</p>
+</div>
+</body>
+</html>

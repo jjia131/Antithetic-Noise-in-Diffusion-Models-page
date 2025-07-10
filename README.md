@@ -1,0 +1,1 @@
+This page template is adapted from [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template?tab=readme-ov-file), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Modifications have been made.

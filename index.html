@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <!-- Meta tags for social media banners, these should be filled in appropriatly as they are your "business card" -->
+  <!-- Replace the content tag with appropriate information -->
+  <meta name="description" content="DESCRIPTION META TAG">
+  <meta property="og:title" content="SOCIAL MEDIA TITLE TAG" />
+  <meta property="og:description" content="SOCIAL MEDIA DESCRIPTION TAG TAG" />
+  <meta property="og:url" content="URL OF THE WEBSITE" />
+  <!-- Path to banner image, should be in the path listed below. Optimal dimenssions are 1200X630-->
+  <meta property="og:image" content="static/image/your_banner_image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+
+  <meta name="twitter:title" content="TWITTER BANNER TITLE META TAG">
+  <meta name="twitter:description" content="TWITTER BANNER DESCRIPTION META TAG">
+  <!-- Path to banner image, should be in the path listed below. Optimal dimenssions are 1200X600-->
+  <meta name="twitter:image" content="static/images/your_twitter_banner_image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Keywords for your paper to be indexed by-->
+  <meta name="keywords" content="KEYWORDS SHOULD BE PLACED HERE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+  <title>Antithetic Noise in Diffusion Models</title>
+  <!-- <link rel="icon" type="image/x-icon" href="static/images/favicon.ico"> -->
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script src="static/js/bulma-carousel.min.js"></script>
+  <script src="static/js/bulma-slider.min.js"></script>
+  <script src="static/js/index.js"></script>
+</head>
+
+<body> 
+
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Antithetic Noise in Diffusion Models</h1>
+            <div class="is-size-5 publication-authors">
+              <!-- Paper authors -->
+              <span class="author-block">
+                <b><a href="https://jjia131.github.io/" target="_blank">Jing Jia<sup>1</sup></a></b>,
+              </span>
+              <span class="author-block">
+                <b><a href="https://liusf15.github.io/" target="_blank">Sifan Liu<sup>*2</sup></a></b>,
+              </span>
+              <span class="author-block">
+                <b><a href="https://efzero.github.io/" target="_blank">Bowen Song<sup>3</sup></a></b>,
+              </span>
+              <span class="author-block">
+                <b><a href="https://statistics.rutgers.edu/people-pages/graduate-students/graduate-student-detail/167-fourth-year/624-wei-yuan" target="_blank">Wei Yuan<sup>4</sup></a></b>,
+              </span>
+              <span class="author-block">
+                <b><a href="https://liyueshen.engin.umich.edu/" target="_blank">Liyue Shen<sup>*3</sup></a></b>,
+              </span>
+              <span class="author-block">
+                <b><a href="https://guanyangwang.github.io/" target="_blank">Guanyang Wang<sup>*4</sup></a></b>
+              </span>
+            </div>
+            <div class="is-size-6 publication-authors" style="margin-top: 0.5em;">
+              <div><sup>1</sup>Department of Computer Science, Rutgers University</a></div>
+              <div><sup>2</sup>Flatiron Institute</a></div>
+              <div><sup>3</sup>Department of EECS, University of Michigan</div>
+              <div><sup>4</sup>Department of Statistics, Rutgers University</div>
+              <div><sup>*</sup>Co-corresponding authors</div>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+
+                <!-- Supplementary Blog link -->
+                <span class="link-block">
+                  <a href="static/blog/blog.html" target="_blank"
+                    class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fas fa-file-alt"></i>
+                    </span>
+                    <span>Blog</span>
+                  </a>
+                </span>
+
+                <!-- ArXiv abstract Link -->
+                <span class="link-block">
+                  <a href="https://arxiv.org/abs/2506.06185" target="_blank"
+                    class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                    </span>
+                    <span>arXiv</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Paper abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              We initiate a systematic study of antithetic initial noise in diffusion models.
+              Across unconditional models trained on diverse datasets, text-conditioned
+              latent-diffusion models, and diffusion-posterior samplers, we find that pairing
+              each initial noise with its negation consistently yields strongly negatively
+              correlated samples. To explain this phenomenon, we combine experiments and
+              theoretical analysis, leading to a symmetry conjecture that the learned score
+              function is approximately affine antisymmetric (odd symmetry up to a constant
+              shift), and provide evidence supporting it. Leveraging this negative correlation,
+              we enable two applications:
+            </p>
+            <ul>
+              <li><b>Enhancing image diversity</b> in models like Stable Diffusion without quality loss,</li>
+              <li><b>Sharpening uncertainty quantification</b> (e.g., up to 90% narrower confidence intervals) when
+                estimating downstream statistics,</li>
+            </ul>
+            <p>
+              Building on these gains, we extend the two-point pairing to a randomized quasi-Monte Carlo estimator,
+              which further improves estimation accuracy.
+              Our framework is training-free, model-agnostic, and adds no runtime overhead.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End paper abstract -->
+
+  <!-- Image carousel -->
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container">
+        <div id="results-carousel" class="carousel results-carousel">
+
+          <div class="item">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
+              <div style="text-align: center;">
+                <img src="static/images/Stable1.png" alt="Stable1.png" style="max-width: 400px; " />
+              </div>
+              <div style="text-align: center;">
+                <img src="static/images/Stable2.png" alt="Stable3.png" style="max-width: 400px; " />
+              </div>
+            </div>
+            <div class="subtitle has-text-centered"> Prompt: "most expensive sports car" and "little bunny"</div>
+          </div>
+          <div class="item">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
+              <div style="text-align: center;">
+                <img src="static/images/celeba_Images.png" alt="celeba_Images.png" style="max-width: 400px; " />
+              </div>
+              <div style="text-align: center;">
+                <img src="static/images/celeba_images2.png" alt="celeba_images2.png" style="max-width: 400px; " />
+              </div>
+            </div>
+            <div class="subtitle has-text-centered">CelebA-HQ Image Generated</div>
+          </div>
+
+          <div class="item">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
+              <div style="text-align: center;">
+                <img src="static/images/DPS_inpaniting1.png" alt="DPS_inpaniting1.png" style="max-width: 400px; " />
+              </div>
+              <div style="text-align: center;">
+                <img src="static/images/DPS_inpainting2.png" alt="DPS_inpainting2.png" style="max-width: 400px; " />
+              </div>
+            </div>
+            <div class="subtitle has-text-centered">DPS reconstruction inpainting (uncertainty)</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End image carousel -->
+
+  <!--BibTex citation -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <pre><code>@article{jia2025antithetic,
+  title={Antithetic Noise in Diffusion Models},
+  author={Jia, Jing and Liu, Sifan and Song, Bowen and Yuan, Wei and Shen, Liyue and Wang, Guanyang},
+  journal={arXiv preprint arXiv:2506.06185},
+  year={2025}
+}</code></pre>
+    </div>
+  </section>
+  <!--End BibTex citation -->
+
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+
+            <p>
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank">Creative
+                Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+            <p>
+              Website source code based on the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project
+              page. If you want to reuse their <a href="https://github.com/eliahuhorwitz/Academic-project-page-template"
+                target="_blank">source code</a>, please credit them appropriately.
+            </p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+</body>
+
+</html>
