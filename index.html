@@ -44,13 +44,17 @@
   <script src="static/js/index.js"></script>
 </head>
 
-<body> 
+<body>
 
   <section class="hero">
     <div class="hero-body">
       <div class="container is-max-desktop">
         <div class="columns is-centered">
           <div class="column has-text-centered">
+            <div class="top-cover-wrap">
+              <img src="static/images/cover.png" alt="Antithetic Noise in Diffusion Models cover image"
+                class="top-cover-image" />
+            </div>
             <h1 class="title is-1 publication-title">Antithetic Noise in Diffusion Models</h1>
             <div class="is-size-5 publication-authors">
               <!-- Paper authors -->
@@ -64,7 +68,9 @@
                 <b><a href="https://efzero.github.io/" target="_blank">Bowen Song<sup>3</sup></a></b>,
               </span>
               <span class="author-block">
-                <b><a href="https://statistics.rutgers.edu/people-pages/graduate-students/graduate-student-detail/167-fourth-year/624-wei-yuan" target="_blank">Wei Yuan<sup>4</sup></a></b>,
+                <b><a
+                    href="https://statistics.rutgers.edu/people-pages/graduate-students/graduate-student-detail/167-fourth-year/624-wei-yuan"
+                    target="_blank">Wei Yuan<sup>4</sup></a></b>,
               </span>
               <span class="author-block">
                 <b><a href="https://liyueshen.engin.umich.edu/" target="_blank">Liyue Shen<sup>*3</sup></a></b>,
@@ -105,14 +111,25 @@
                     <span>arXiv</span>
                   </a>
                 </span>
+
+                <!-- Repo Link -->
+                <span class="link-block">
+                  <a href="https://github.com/jjia131/Antithetic-Noise-in-Diffusion-Models-page" target="_blank"
+                    class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fab fa-github"></i>
+                    </span>
+                    <span>Code</span>
+                  </a>
               </div>
             </div>
+            <h2 class="title is-5"> ICLR 2026 </h2>
           </div>
         </div>
       </div>
     </div>
   </section>
-  
+
   <!-- Paper abstract -->
   <section class="section hero is-light">
     <div class="container is-max-desktop">
@@ -137,9 +154,9 @@
                 estimating downstream statistics,</li>
             </ul>
             <p>
-              Building on these gains, we extend the two-point pairing to a randomized quasi-Monte Carlo estimator,
+              Building on these gains, we extend the antithetic pairing to a randomized quasi-Monte Carlo estimator,
               which further improves estimation accuracy.
-              Our framework is training-free, model-agnostic, and adds no runtime overhead.
+              Our framework is <b>training-free, model-agnostic, and adds no runtime overhead.</b>
             </p>
           </div>
         </div>
@@ -148,52 +165,81 @@
   </section>
   <!-- End paper abstract -->
 
-  <!-- Image carousel -->
-  <section class="hero is-small">
-    <div class="hero-body">
-      <div class="container">
-        <div id="results-carousel" class="carousel results-carousel">
+  <!-- Visualization section -->
+  <section class="section visualization-section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Visualization</h2>
 
-          <div class="item">
-            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
-              <div style="text-align: center;">
-                <img src="static/images/Stable1.png" alt="Stable1.png" style="max-width: 400px; " />
-              </div>
-              <div style="text-align: center;">
-                <img src="static/images/Stable3.png" alt="Stable3.png" style="max-width: 400px; " />
-              </div>
-            </div>
-            <div class="subtitle has-text-centered"> Prompt: "most expensive sports car" and "little bunny"</div>
+      <div class="viz-subsection">
+        <h3 class="title is-5">Negative Correlation Effect</h3>
+        <p class="subtitle is-6">CelebA-HQ samples using antithetic noise and standard random noise</p>
+        <!-- <div class="viz-carousel-outer">
+          <button class="viz-arrow viz-prev" aria-label="Previous">&#8249;</button> -->
+        <div class="viz-carousel-track" data-per-view="2">
+          <div class="viz-slide">
+            <img src="static/images/celeba_Images.png" alt="Negative correlation effect on CelebA-HQ samples set 1" />
           </div>
-          <div class="item">
-            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
-              <div style="text-align: center;">
-                <img src="static/images/celeba_Images.png" alt="celeba_Images.png" style="max-width: 400px; " />
-              </div>
-              <div style="text-align: center;">
-                <img src="static/images/celeba_images2.png" alt="celeba_images2.png" style="max-width: 400px; " />
-              </div>
-            </div>
-            <div class="subtitle has-text-centered">CelebA-HQ Image Generated</div>
+          <div class="viz-slide">
+            <img src="static/images/celeba_images2.png" alt="Negative correlation effect on CelebA-HQ samples set 2" />
           </div>
+        </div>
+        <!-- <button class="viz-arrow viz-next" aria-label="Next">&#8250;</button> -->
+        <!-- </div> -->
+      </div>
 
-          <!-- <div class="item">
-            <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
-              <div style="text-align: center;">
-                <img src="static/images/DPS_inpaniting1.png" alt="DPS_inpaniting1.png" style="max-width: 400px; " />
-              </div>
-              <div style="text-align: center;">
-                <img src="static/images/DPS_inpainting2.png" alt="DPS_inpainting2.png" style="max-width: 400px; " />
-              </div>
+      <div class="viz-subsection">
+        <h3 class="title is-5">Partial Antithetic Noise Effect</h3>
+        <p class="subtitle is-6">LSUN-Church and LSUN-Bedroom samples using antithetic noise on top and identical noise on the bottom.</p>
+        <!-- <div class="viz-carousel-outer">
+          <button class="viz-arrow viz-prev" aria-label="Previous">&#8249;</button> -->
+        <div class="viz-carousel-track" data-per-view="2">
+          <div class="viz-slide">
+            <img src="static/images/bedroom_top_bot.png"
+              alt="Bedroom — top/bottom comparison with 50% antithetic noise" />
+          </div>
+          <div class="viz-slide">
+            <img src="static/images/church_top_bot.png"
+              alt="Church — top/bottom comparison with 50% antithetic noise" />
+          </div>
+        </div>
+        <!-- <button class="viz-arrow viz-next" aria-label="Next">&#8250;</button> -->
+        <!-- </div> -->
+      </div>
+
+      <div class="viz-subsection">
+        <h3 class="title is-5">Diversity Enhancement</h3>
+        <p class="subtitle is-6">Stable Diffusion 1.5 and DiT ImageNet512 samples</p>
+        <div class="viz-carousel-outer">
+          <button class="viz-arrow viz-prev" aria-label="Previous">&#8249;</button>
+          <div class="viz-carousel-track" data-per-view="2">
+            <div class="viz-slide">
+              <img src="static/images/Stable1.png" alt="Stable Diffusion diversity enhancement set 1" />
             </div>
-            <div class="subtitle has-text-centered">DPS reconstruction inpainting (uncertainty)</div>
-          </div> -->
-
+            <div class="viz-slide">
+              <img src="static/images/Stable3.png" alt="Stable Diffusion diversity enhancement set 2" />
+            </div>
+            <div class="viz-slide">
+              <img src="static/images/dit_images1.png" alt="DiT diversity enhancement set 1" />
+            </div>
+            <div class="viz-slide">
+              <img src="static/images/dit_images2.png" alt="DiT diversity enhancement set 2" />
+            </div>
+            <div class="viz-slide">
+              <img src="static/images/dit_images3.png" alt="DiT diversity enhancement set 3" />
+            </div>
+            <div class="viz-slide">
+              <img src="static/images/dit_images4.png" alt="DiT diversity enhancement set 4" />
+            </div>
+            <div class="viz-slide">
+              <img src="static/images/dit_images5.png" alt="DiT diversity enhancement set 5" />
+            </div>
+          </div>
+          <button class="viz-arrow viz-next" aria-label="Next">&#8250;</button>
         </div>
       </div>
     </div>
   </section>
-  <!-- End image carousel -->
+  <!-- End visualization section -->
 
   <!--BibTex citation -->
   <section class="section" id="BibTeX">
@@ -223,8 +269,7 @@
             </p>
             <p>
               Website source code based on the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project
-              page. If you want to reuse their <a href="https://github.com/eliahuhorwitz/Academic-project-page-template"
-                target="_blank">source code</a>, please credit them appropriately.
+              page. We thank the author for his contribution.
             </p>
 
           </div>

@@ -27,6 +27,23 @@ body {
   font-family: 'Google Sans', sans-serif;
 }
 
+.top-cover-wrap {
+  max-width: 900px;
+  margin: 0 auto 1.5rem;
+}
+
+.top-cover-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media screen and (max-width: 768px) {
+  .top-cover-wrap {
+    margin-bottom: 1rem;
+  }
+}
+
 
 .publication-title {
 }
@@ -108,6 +125,103 @@ body {
 }
 
 .publication-body img {
+}
+
+.visualization-section {
+  background: #f8fafc;
+}
+
+.viz-subsection {
+  margin-top: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.viz-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 0.9rem;
+}
+
+/* ── carousel outer ── */
+.viz-carousel-outer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── scrollable track ── */
+.viz-carousel-track {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex: 1;
+  padding: 0 2px 4px;
+}
+.viz-carousel-track::-webkit-scrollbar { display: none; }
+
+/* ── per-view widths ── */
+.viz-carousel-track[data-per-view="2"] .viz-slide {
+  flex: 0 0 calc(50% - 2px);
+}
+.viz-carousel-track[data-per-view="3"] .viz-slide {
+  flex: 0 0 calc(33.333% - 3px);
+}
+
+/* ── individual slide ── */
+.viz-slide {
+  scroll-snap-align: start;
+  overflow: hidden;
+}
+.viz-slide img {
+  display: block;
+  width: 100%;
+  height: 480px;
+  object-fit: contain;
+  background: #ebf0f496;
+}
+
+/* ── arrow buttons ── */
+.viz-arrow {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #374151;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+  z-index: 2;
+  padding: 0;
+}
+.viz-arrow:hover {
+  background: #f3f4f6;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+}
+.viz-prev { margin-right: 8px; }
+.viz-next { margin-left: 8px; }
+
+@media screen and (max-width: 640px) {
+  .viz-carousel-track[data-per-view="2"] .viz-slide,
+  .viz-carousel-track[data-per-view="3"] .viz-slide {
+    flex: 0 0 calc(80% - 5px);
+  }
+  .viz-slide img { height: 340px; }
+  .viz-arrow { width: 28px; height: 28px; font-size: 1.1rem; }
 }
 
 .results-carousel {
